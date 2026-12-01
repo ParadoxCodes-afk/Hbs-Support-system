@@ -67,10 +67,10 @@ frappe.listview_settings['support_ticket'] = {
             default_filters.push(['support_ticket', 'status', 'in', allowed_statuses]);
         } else if (is_supervisor_or_owner) {
             // Supervisor (Komal) & Owners: Show ALL active tickets across entire team
-            default_filters.push(['support_ticket', 'status', '!=', 'COMPLETED']);
+            default_filters.push(['support_ticket', 'status', 'not in', ['COMPLETED', 'Lost']]);
         } else {
             // Regular Executive (Puneet): Default to their own assigned active tickets
-            default_filters.push(['support_ticket', 'status', '!=', 'COMPLETED']);
+            default_filters.push(['support_ticket', 'status', 'not in', ['COMPLETED', 'Lost']]);
             default_filters.push(['support_ticket', 'executive2', '=', frappe.session.user]);
         }
 
