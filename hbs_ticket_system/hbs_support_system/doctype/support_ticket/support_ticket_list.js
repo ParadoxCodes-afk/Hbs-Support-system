@@ -49,8 +49,6 @@ frappe.listview_settings['support_ticket'] = {
     // ==========================================
 
     apply_default_filters(listview) {
-        listview.filter_area.clear();
-
         const user_settings = this.user_settings || {};
         const allowed_statuses = user_settings.allowed_statuses || [];
         const is_supervisor_or_owner = Boolean(
@@ -77,7 +75,10 @@ frappe.listview_settings['support_ticket'] = {
         // Follow up on or before filter (working exactly like in Hbs Crm Lead)
         default_filters.push(['support_ticket', 'followup_date', '<=', frappe.datetime.get_today()]);
 
-        listview.filter_area.add(default_filters);
+        const clear_p = listview.filter_area.clear(false);
+        return Promise.resolve(clear_p).then(() => {
+            return listview.filter_area.add(default_filters);
+        });
     },
 
     // ==========================================
@@ -110,8 +111,9 @@ frappe.listview_settings['support_ticket'] = {
                 this.user_settings = settings;
                 this.new_tickets_only = Boolean(settings.only_new_tickets);
 
-                this.apply_default_filters(listview);
-                listview.refresh();
+                this.apply_default_filters(listview).then(() => {
+                    listview.refresh();
+                });
             }
         });
     },
